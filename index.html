@@ -3,8 +3,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>JHANBEREH | Official Music App</title>
-<meta name="description" content="Official Jhanbereh Music Studio app. Stream Run For You, Gagaraa, Jo Wa and more.">
-<link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0d0d0d">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0a0a0a;color:#fff;font-family:Arial,sans-serif;padding-bottom:150px}
@@ -15,9 +13,7 @@ h1{font-size:44px;margin:14px 0 2px;letter-spacing:2px}.gold{color:gold}.sub{col
 .stats{display:flex;justify-content:center;gap:12px;margin:22px 0;flex-wrap:wrap}
 .stat{background:#ffffff14;border:1px solid #ffffff22;border-radius:16px;padding:12px 18px;min-width:95px}
 .stat b{font-size:20px;display:block}.stat small{color:#bbb}
-.btn{border:0;border-radius:30px;padding:15px 24px;font-weight:bold;font-size:16px;cursor:pointer}
-.playAll{background:linear-gradient(90deg,#ff006e,#ff8500);color:#fff}
-.install{background:gold;color:#000;display:none}
+.btn{border:0;border-radius:30px;padding:15px 24px;font-weight:bold;font-size:16px;cursor:pointer;background:linear-gradient(90deg,#ff006e,#ff8500);color:#fff}
 .section{padding:8px 16px}h2{margin:22px 4px 12px}
 input{width:100%;padding:16px 20px;border-radius:30px;border:1px solid #333;background:#171717;color:#fff;font-size:16px}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:14px}
@@ -52,8 +48,7 @@ footer{text-align:center;color:#777;padding:30px 15px;font-size:14px}
 <div class="stat"><b>750K+</b><small>Audiomack Plays</small></div>
 <div class="stat"><b>🔥</b><small>Run For You</small></div>
 </div>
-<button class="btn playAll" onclick="playSong(0)">▶ Play Latest Songs</button>
-<button class="btn install" id="installBtn">⬇️ Install App</button>
+<button class="btn" onclick="playSong(0)">▶ Play Latest Songs</button>
 </section>
 
 <section class="section">
@@ -85,6 +80,12 @@ Gagaraa, Jo Wa, Kulobar and Boss (WYFL Riddim).
 <audio id="audio" playsinline webkit-playsinline preload="auto"></audio>
 
 <script>
+// Remove old offline cache from phones
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister()));
+}
+if(window.caches){caches.keys().then(ks=>ks.forEach(k=>caches.delete(k)));}
+
 let songs=[],current=0;
 const audio=document.getElementById("audio");
 audio.volume=1;audio.muted=false;
@@ -96,8 +97,7 @@ function gotSongs(data){
   if(!s.previewUrl||seen.has(k))return false;
   seen.add(k);return true;
  }).map(s=>({
-  title:s.trackName,
-  artist:s.artistName,
+  title:s.trackName,artist:s.artistName,
   file:s.previewUrl.replace("http://","https://"),
   cover:s.artworkUrl100.replace("http://","https://").replace("100x100","600x600"),
   link:s.trackViewUrl
@@ -119,23 +119,16 @@ function render(){
    <div class="cardBody"><b>${s.title}</b><small>${s.artist}</small>
    <div class="actions">
     <button onclick="playSong(${i})">▶ Play</button>
-    <a href="${s.link}" target="_blank">⬇ Get</a>
+    <a href="${s.link}" target="_blank">🎧 Full Song</a>
    </div></div></div>`;
  });
 }
 function playSong(i){
  if(!songs.length){alert("Songs still dey load, wait small");return;}
- current=i;
- audio.pause();
- audio.src=songs[i].file;
- audio.load();
- audio.volume=1;audio.muted=false;
- let p=audio.play();
- if(p)p.catch(()=>{audio.load();audio.play();});
+ current=i;audio.pause();audio.src=songs[i].file;audio.load();
+ audio.volume=1;audio.muted=false;audio.play();
  now.textContent=songs[i].title+" — "+songs[i].artist;
- nowCover.src=songs[i].cover;
- mainBtn.textContent="⏸️";
- document.title="▶ "+songs[i].title+" | Jhanbereh";
+ nowCover.src=songs[i].cover;mainBtn.textContent="⏸️";
 }
 function toggle(){
  if(!audio.src)return playSong(0);
@@ -145,7 +138,7 @@ function toggle(){
 function next(){playSong((current+1)%songs.length)}
 function prev(){playSong((current-1+songs.length)%songs.length)}
 function shareSong(){
- let text="🎵 Listen to Jhanbereh on his official music app: "+location.href;
+ let text="🎵 Listen to Jhanbereh: "+location.href;
  if(navigator.share)navigator.share({title:"Jhanbereh Music",text,url:location.href});
  else{navigator.clipboard.writeText(text);alert("Link copied!");}
 }
@@ -154,11 +147,4 @@ audio.onpause=()=>mainBtn.textContent="▶️";
 audio.ontimeupdate=()=>{if(audio.duration)seek.value=audio.currentTime/audio.duration*100};
 seek.oninput=()=>{if(audio.duration)audio.currentTime=seek.value/100*audio.duration};
 audio.onended=next;
-
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
-let deferred;
-addEventListener("beforeinstallprompt",e=>{
- e.preventDefault();deferred=e;installBtn.style.display="inline-block";
-});
-installBtn.onclick=async()=>{deferred.prompt();await deferred.userChoice;installBtn.style.display="none"};
 </script></body></html>
