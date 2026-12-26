@@ -8,11 +8,10 @@
 <meta name="theme-color" content="#0d0d0d">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0a0a0a;color:#fff;font-family:Arial,sans-serif;padding-bottom:150px}
-.hero{position:relative;padding:55px 20px 35px;text-align:center;background:radial-gradient(circle at top,#ff006e55,transparent 60%),linear-gradient(180deg,#1a0033,#0a0a0a)}
+.hero{padding:55px 20px 35px;text-align:center;background:radial-gradient(circle at top,#ff006e55,transparent 60%),linear-gradient(180deg,#1a0033,#0a0a0a)}
 .badge{display:inline-block;background:#ffffff22;border:1px solid #ffffff44;padding:7px 14px;border-radius:25px;font-size:13px}
 .hero img{width:165px;height:165px;border-radius:50%;border:5px solid gold;object-fit:cover;margin-top:18px;box-shadow:0 0 45px #ff006e88}
-h1{font-size:44px;margin:14px 0 2px;letter-spacing:2px}
-.gold{color:gold}.sub{color:#ccc;margin:5px}
+h1{font-size:44px;margin:14px 0 2px;letter-spacing:2px}.gold{color:gold}.sub{color:#ccc;margin:5px}
 .stats{display:flex;justify-content:center;gap:12px;margin:22px 0;flex-wrap:wrap}
 .stat{background:#ffffff14;border:1px solid #ffffff22;border-radius:16px;padding:12px 18px;min-width:95px}
 .stat b{font-size:20px;display:block}.stat small{color:#bbb}
@@ -32,7 +31,7 @@ input{width:100%;padding:16px 20px;border-radius:30px;border:1px solid #333;back
 .about{background:linear-gradient(135deg,#1c1c1c,#2b003f);border:1px solid #333;border-radius:22px;padding:22px;line-height:1.6;color:#ddd}
 .book{display:block;text-align:center;background:#25D366;color:#fff;text-decoration:none;padding:16px;border-radius:30px;font-weight:bold;margin-top:16px}
 footer{text-align:center;color:#777;padding:30px 15px;font-size:14px}
-#player{position:fixed;left:10px;right:10px;bottom:10px;background:#1b1b1bee;backdrop-filter:blur(14px);border:1px solid #ff006e66;border-radius:24px;padding:12px;z-index:20}
+#player{position:fixed;left:10px;right:10px;bottom:10px;background:#1b1b1bee;border:1px solid #ff006e66;border-radius:24px;padding:12px;z-index:20}
 .nowRow{display:flex;align-items:center;gap:12px}
 #nowCover{width:52px;height:52px;border-radius:12px;object-fit:cover;background:#333}
 #now{font-weight:bold;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -61,7 +60,6 @@ footer{text-align:center;color:#777;padding:30px 15px;font-size:14px}
 <h2>🎵 All Songs</h2>
 <input id="search" placeholder="Search Jhanbereh songs..." oninput="render()">
 <div class="grid" id="list"><p>Loading songs online...</p></div>
-
 <h2>👑 About Jhanbereh</h2>
 <div class="about">
 <b style="color:#fff">Mani Donsour Elijah</b>, known as <b style="color:gold">JHANBEREH</b>,
@@ -83,13 +81,14 @@ Gagaraa, Jo Wa, Kulobar and Boss (WYFL Riddim).
 <button onclick="next()">⏭️</button>
 <button onclick="shareSong()">🔗</button>
 </div></div>
-<audio id="audio"></audio>
+
+<audio id="audio" playsinline webkit-playsinline preload="auto"></audio>
 
 <script>
 let songs=[],current=0;
 const audio=document.getElementById("audio");
+audio.volume=1;audio.muted=false;
 
-// AUTO-GET ALL JHANBEREH SONGS ONLINE (fixed way)
 function gotSongs(data){
  let seen=new Set();
  songs=data.results.filter(s=>{
@@ -97,8 +96,11 @@ function gotSongs(data){
   if(!s.previewUrl||seen.has(k))return false;
   seen.add(k);return true;
  }).map(s=>({
-  title:s.trackName,artist:s.artistName,file:s.previewUrl,
-  cover:s.artworkUrl100.replace("100x100","600x600"),link:s.trackViewUrl
+  title:s.trackName,
+  artist:s.artistName,
+  file:s.previewUrl.replace("http://","https://"),
+  cover:s.artworkUrl100.replace("http://","https://").replace("100x100","600x600"),
+  link:s.trackViewUrl
  }));
  totalSongs.textContent=songs.length;
  render();
@@ -123,15 +125,22 @@ function render(){
 }
 function playSong(i){
  if(!songs.length){alert("Songs still dey load, wait small");return;}
- current=i;audio.src=songs[i].file;
- audio.play().catch(()=>alert("Tap play again"));
+ current=i;
+ audio.pause();
+ audio.src=songs[i].file;
+ audio.load();
+ audio.volume=1;audio.muted=false;
+ let p=audio.play();
+ if(p)p.catch(()=>{audio.load();audio.play();});
  now.textContent=songs[i].title+" — "+songs[i].artist;
- nowCover.src=songs[i].cover;mainBtn.textContent="⏸️";
+ nowCover.src=songs[i].cover;
+ mainBtn.textContent="⏸️";
  document.title="▶ "+songs[i].title+" | Jhanbereh";
 }
 function toggle(){
  if(!audio.src)return playSong(0);
- audio.paused?(audio.play(),mainBtn.textContent="⏸️"):(audio.pause(),mainBtn.textContent="▶️");
+ if(audio.paused){audio.play();mainBtn.textContent="⏸️";}
+ else{audio.pause();mainBtn.textContent="▶️";}
 }
 function next(){playSong((current+1)%songs.length)}
 function prev(){playSong((current-1+songs.length)%songs.length)}
@@ -140,6 +149,8 @@ function shareSong(){
  if(navigator.share)navigator.share({title:"Jhanbereh Music",text,url:location.href});
  else{navigator.clipboard.writeText(text);alert("Link copied!");}
 }
+audio.onplaying=()=>mainBtn.textContent="⏸️";
+audio.onpause=()=>mainBtn.textContent="▶️";
 audio.ontimeupdate=()=>{if(audio.duration)seek.value=audio.currentTime/audio.duration*100};
 seek.oninput=()=>{if(audio.duration)audio.currentTime=seek.value/100*audio.duration};
 audio.onended=next;
