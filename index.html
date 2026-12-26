@@ -80,7 +80,6 @@ Gagaraa, Jo Wa, Kulobar and Boss (WYFL Riddim).
 <audio id="audio" playsinline webkit-playsinline preload="auto"></audio>
 
 <script>
-// Remove old offline cache from phones
 if("serviceWorker" in navigator){
   navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister()));
 }
@@ -92,21 +91,22 @@ audio.volume=1;audio.muted=false;
 
 function gotSongs(data){
  let seen=new Set();
- songs=data.results.filter(s=>{
-  let k=s.trackName.toLowerCase();
-  if(!s.previewUrl||seen.has(k))return false;
+ songs=data.data.filter(s=>{
+  let k=s.title.toLowerCase();
+  if(!s.preview||seen.has(k))return false;
   seen.add(k);return true;
  }).map(s=>({
-  title:s.trackName,artist:s.artistName,
-  file:s.previewUrl.replace("http://","https://"),
-  cover:s.artworkUrl100.replace("http://","https://").replace("100x100","600x600"),
-  link:s.trackViewUrl
+  title:s.title,
+  artist:s.artist.name,
+  file:s.preview.replace("http://","https://"),
+  cover:s.album.cover_big,
+  link:s.link
  }));
  totalSongs.textContent=songs.length;
  render();
 }
 let script=document.createElement("script");
-script.src="https://itunes.apple.com/search?term=Jhanbereh&entity=song&limit=100&country=GH&callback=gotSongs";
+script.src="https://api.deezer.com/search?q=artist:%22Jhanbereh%22&limit=100&output=jsonp&callback=gotSongs";
 script.onerror=()=>list.innerHTML="<p>Connect to internet and refresh.</p>";
 document.body.appendChild(script);
 
