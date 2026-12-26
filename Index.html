@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JHANBEREH | Official Music App</title>
+<meta name="description" content="Official Jhanbereh Music Studio app. Stream Run For You, Gagaraa, Jo Wa and more.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d0d0d">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a0a0a;color:#fff;font-family:Arial,sans-serif;padding-bottom:150px}
+.hero{position:relative;padding:55px 20px 35px;text-align:center;background:radial-gradient(circle at top,#ff006e55,transparent 60%),linear-gradient(180deg,#1a0033,#0a0a0a)}
+.badge{display:inline-block;background:#ffffff22;border:1px solid #ffffff44;padding:7px 14px;border-radius:25px;font-size:13px}
+.hero img{width:165px;height:165px;border-radius:50%;border:5px solid gold;object-fit:cover;margin-top:18px;box-shadow:0 0 45px #ff006e88}
+h1{font-size:44px;margin:14px 0 2px;letter-spacing:2px}
+.gold{color:gold}.sub{color:#ccc;margin:5px}
+.stats{display:flex;justify-content:center;gap:12px;margin:22px 0;flex-wrap:wrap}
+.stat{background:#ffffff14;border:1px solid #ffffff22;border-radius:16px;padding:12px 18px;min-width:95px}
+.stat b{font-size:20px;display:block}.stat small{color:#bbb}
+.btn{border:0;border-radius:30px;padding:15px 24px;font-weight:bold;font-size:16px;cursor:pointer}
+.playAll{background:linear-gradient(90deg,#ff006e,#ff8500);color:#fff}
+.install{background:gold;color:#000;display:none}
+.section{padding:8px 16px}h2{margin:22px 4px 12px}
+input{width:100%;padding:16px 20px;border-radius:30px;border:1px solid #333;background:#171717;color:#fff;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:14px}
+.card{background:#171717;border:1px solid #262626;border-radius:20px;overflow:hidden}
+.card img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.cardBody{padding:12px}.cardBody b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cardBody small{color:#999}
+.actions{display:flex;gap:8px;margin-top:12px}
+.actions button,.actions a{flex:1;border:0;border-radius:25px;padding:11px;text-align:center;text-decoration:none;font-weight:bold;cursor:pointer}
+.actions button{background:#ff006e;color:#fff}.actions a{background:#2a2a2a;color:#fff}
+.about{background:linear-gradient(135deg,#1c1c1c,#2b003f);border:1px solid #333;border-radius:22px;padding:22px;line-height:1.6;color:#ddd}
+.book{display:block;text-align:center;background:#25D366;color:#fff;text-decoration:none;padding:16px;border-radius:30px;font-weight:bold;margin-top:16px}
+footer{text-align:center;color:#777;padding:30px 15px;font-size:14px}
+#player{position:fixed;left:10px;right:10px;bottom:10px;background:#1b1b1bee;backdrop-filter:blur(14px);border:1px solid #ff006e66;border-radius:24px;padding:12px;z-index:20}
+.nowRow{display:flex;align-items:center;gap:12px}
+#nowCover{width:52px;height:52px;border-radius:12px;object-fit:cover;background:#333}
+#now{font-weight:bold;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#seek{width:100%;accent-color:#ff006e}
+.controls{text-align:center}.controls button{width:46px;height:46px;border-radius:50%;border:0;background:#2c2c2c;color:#fff;font-size:19px;margin:0 5px}
+.controls #mainBtn{width:58px;height:58px;background:#ff006e}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}}
+</style></head><body>
+
+<section class="hero">
+<span class="badge">⭐ OFFICIAL MUSIC APP</span><br>
+<img src="icon.png" alt="Jhanbereh">
+<h1>JHAN<span class="gold">BEREH</span></h1>
+<p class="sub">Music Studio • Savannah Region, Ghana 🇬🇭</p>
+<p class="sub">Run For You • Gagaraa • Jo Wa • Boss</p>
+
+<div class="stats">
+<div class="stat"><b id="totalSongs">--</b><small>Songs</small></div>
+<div class="stat"><b>750K+</b><small>Audiomack Plays</small></div>
+<div class="stat"><b>🔥</b><small>Run For You</small></div>
+</div>
+
+<button class="btn playAll" onclick="playSong(0)">▶ Play Latest Songs</button>
+<button class="btn install" id="installBtn">⬇️ Install App</button>
+</section>
+
+<section class="section">
+<h2>🎵 All Songs</h2>
+<input id="search" placeholder="Search Jhanbereh songs..." oninput="render()">
+<div class="grid" id="list"><p>Loading songs online...</p></div>
+
+<h2>👑 About Jhanbereh</h2>
+<div class="about">
+<b style="color:#fff">Mani Donsour Elijah</b>, known as <b style="color:gold">JHANBEREH</b>,
+is a Ghanaian musician from Sawla in the Savannah Region, blending Afrobeats
+with Northern Ghana sounds. Known for <b>Run For You ft. Fancy Gadam</b>,
+Gagaraa, Jo Wa, Kulobar and Boss (WYFL Riddim).
+<a class="book" href="https://wa.me/233000000000?text=Hello%20Jhanbereh%20Music%20Studio,%20I%20want%20to%20book%20Jhanbereh" target="_blank">💬 Booking / Business on WhatsApp</a>
+</div>
+</section>
+
+<footer>Jhanbereh Music Studio © 2026<br>Built with ❤️ in Ghana</footer>
+
+<div id="player">
+<div class="nowRow"><img id="nowCover" src="icon.png"><div id="now">Choose a song ▶️</div></div>
+<input type="range" id="seek" value="0" min="0" max="100">
+<div class="controls">
+<button onclick="prev()">⏮️</button>
+<button id="mainBtn" onclick="toggle()">▶️</button>
+<button onclick="next()">⏭️</button>
+<button onclick="shareSong()">🔗</button>
+</div></div>
+<audio id="audio"></audio>
+
+<script>
+let songs=[],current=0;
+const audio=document.getElementById("audio");
+
+fetch("https://itunes.apple.com/search?term=Jhanbereh&entity=song&limit=100&country=GH")
+.then(r=>r.json()).then(data=>{
+ let seen=new Set();
+ songs=data.results.filter(s=>{
+  let k=s.trackName.toLowerCase();
+  if(!s.previewUrl||seen.has(k))return false;
+  seen.add(k);return true;
+ }).map(s=>({
+  title:s.trackName,artist:s.artistName,file:s.previewUrl,
+  cover:s.artworkUrl100.replace("100x100","600x600"),link:s.trackViewUrl
+ }));
+ totalSongs.textContent=songs.length;
+ render();
+}).catch(()=>list.innerHTML="<p>Connect to internet and refresh.</p>");
+
+function render(){
+ let q=search.value.toLowerCase();list.innerHTML="";
+ songs.forEach((s,i)=>{
+  if(!s.title.toLowerCase().includes(q))return;
+  list.innerHTML+=`<div class="card">
+   <img src="${s.cover}" loading="lazy">
+   <div class="cardBody"><b>${s.title}</b><small>${s.artist}</small>
+   <div class="actions">
+    <button onclick="playSong(${i})">▶ Play</button>
+    <a href="${s.link}" target="_blank">⬇ Get</a>
+   </div></div></div>`;
+ });
+}
+function playSong(i){
+ if(!songs.length)return;
+ current=i;audio.src=songs[i].file;audio.play();
+ now.textContent=songs[i].title+" — "+songs[i].artist;
+ nowCover.src=songs[i].cover;mainBtn.textContent="⏸️";
+ document.title="▶ "+songs[i].title+" | Jhanbereh";
+}
+function toggle(){
+ if(!audio.src)return playSong(0);
+ audio.paused?(audio.play(),mainBtn.textContent="⏸️"):(audio.pause(),mainBtn.textContent="▶️");
+}
+function next(){playSong((current+1)%songs.length)}
+function prev(){playSong((current-1+songs.length)%songs.length)}
+function shareSong(){
+ let text="🎵 Listen to Jhanbereh on his official music app: "+location.href;
+ if(navigator.share)navigator.share({title:"Jhanbereh Music",text,url:location.href});
+ else{navigator.clipboard.writeText(text);alert("Link copied!");}
+}
+audio.ontimeupdate=()=>{if(audio.duration)seek.value=audio.currentTime/audio.duration*100};
+seek.oninput=()=>{if(audio.duration)audio.currentTime=seek.value/100*audio.duration};
+audio.onended=next;
+
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+let deferred;
+addEventListener("beforeinstallprompt",e=>{
+ e.preventDefault();deferred=e;installBtn.style.display="inline-block";
+});
+installBtn.onclick=async()=>{deferred.prompt();await deferred.userChoice;installBtn.style.display="none"};
+</script></body></html>
