@@ -48,13 +48,11 @@ footer{text-align:center;color:#777;padding:30px 15px;font-size:14px}
 <h1>JHAN<span class="gold">BEREH</span></h1>
 <p class="sub">Music Studio • Savannah Region, Ghana 🇬🇭</p>
 <p class="sub">Run For You • Gagaraa • Jo Wa • Boss</p>
-
 <div class="stats">
 <div class="stat"><b id="totalSongs">--</b><small>Songs</small></div>
 <div class="stat"><b>750K+</b><small>Audiomack Plays</small></div>
 <div class="stat"><b>🔥</b><small>Run For You</small></div>
 </div>
-
 <button class="btn playAll" onclick="playSong(0)">▶ Play Latest Songs</button>
 <button class="btn install" id="installBtn">⬇️ Install App</button>
 </section>
@@ -91,8 +89,8 @@ Gagaraa, Jo Wa, Kulobar and Boss (WYFL Riddim).
 let songs=[],current=0;
 const audio=document.getElementById("audio");
 
-fetch("https://itunes.apple.com/search?term=Jhanbereh&entity=song&limit=100&country=GH")
-.then(r=>r.json()).then(data=>{
+// AUTO-GET ALL JHANBEREH SONGS ONLINE (fixed way)
+function gotSongs(data){
  let seen=new Set();
  songs=data.results.filter(s=>{
   let k=s.trackName.toLowerCase();
@@ -104,7 +102,11 @@ fetch("https://itunes.apple.com/search?term=Jhanbereh&entity=song&limit=100&coun
  }));
  totalSongs.textContent=songs.length;
  render();
-}).catch(()=>list.innerHTML="<p>Connect to internet and refresh.</p>");
+}
+let script=document.createElement("script");
+script.src="https://itunes.apple.com/search?term=Jhanbereh&entity=song&limit=100&country=GH&callback=gotSongs";
+script.onerror=()=>list.innerHTML="<p>Connect to internet and refresh.</p>";
+document.body.appendChild(script);
 
 function render(){
  let q=search.value.toLowerCase();list.innerHTML="";
@@ -120,8 +122,9 @@ function render(){
  });
 }
 function playSong(i){
- if(!songs.length)return;
- current=i;audio.src=songs[i].file;audio.play();
+ if(!songs.length){alert("Songs still dey load, wait small");return;}
+ current=i;audio.src=songs[i].file;
+ audio.play().catch(()=>alert("Tap play again"));
  now.textContent=songs[i].title+" — "+songs[i].artist;
  nowCover.src=songs[i].cover;mainBtn.textContent="⏸️";
  document.title="▶ "+songs[i].title+" | Jhanbereh";
