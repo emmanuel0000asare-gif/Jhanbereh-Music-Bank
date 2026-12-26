@@ -203,10 +203,7 @@ const songs=[
 ["Winner","winner"],
 ["Gagaraa","gagaraa"],
 ["Jo Wa","jo-wa"],
-["Ngan Maar","ngan-maar"],
-["Kanyir (Patience)","kanyir"],
 ["Mr Hater","mr-hater"],
-["Addizer","addizer"],
 ["I'm In Love","im-in-love"]
 ];
 
@@ -228,7 +225,6 @@ function render(){
 }
 render();
 
-// Scroll animations
 let obs=new IntersectionObserver(es=>{
  es.forEach(e=>{if(e.isIntersecting)e.target.classList.add("show")});
 },{threshold:.12});
